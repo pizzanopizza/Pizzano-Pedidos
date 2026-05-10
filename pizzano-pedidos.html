@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pizzano — Pedidos</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0e0b08;
+    --surface: #161209;
+    --card: #1c1710;
+    --card-hover: #221d12;
+    --border: #2e2618;
+    --accent: #e8a030;
+    --accent-light: #f0c060;
+    --accent-dim: rgba(232,160,48,0.12);
+    --red: #c0392b;
+    --green: #27ae60;
+    --text: #f5efe6;
+    --muted: #8a7a65;
+    --soft: #c8b89a;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    background-image:
+      radial-gradient(ellipse 70% 50% at 50% 0%, rgba(232,160,48,0.06) 0%, transparent 60%);
+  }
+
+  /* HEADER */
+  header {
+    text-align: center;
+    padding: 3rem 1.5rem 2rem;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+
+  header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      -45deg,
+      transparent,
+      transparent 20px,
+      rgba(232,160,48,0.015) 20px,
+      rgba(232,160,48,0.015) 21px
+    );
+  }
+
+  .logo-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    border: 2px solid var(--accent);
+    margin-bottom: 1rem;
+    font-size: 1.8rem;
+    animation: spin-slow 20s linear infinite;
+    position: relative;
+    z-index: 1;
+  }
+
+  @keyframes spin-slow {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.5rem, 8vw, 4rem);
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    position: relative;
+    z-index: 1;
+  }
+
+  h1 span { color: var(--accent); font-style: italic; }
+
+  .tagline {
+    font-size: 0.8rem;
+    color: var(--muted);
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    margin-top: 0.5rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* PROGRESS */
+  .progress-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    padding: 1.5rem;
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+  }
+
+  .step {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    white-space: nowrap;
+    transition: color 0.3s;
+  }
+
+  .step.active { color: var(--accent); }
+  .step.done { color: var(--green); }
+
+  .step-dot {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    border: 1.5px solid currentColor;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    font-weight: 500;
+    flex-shrink: 0;
+    transition: background 0.3s;
+  }
+
+  .step.active .step-dot {
+    background: var(--accent);
+    color: var(--bg);
+    border-color: var(--accent);
+  }
+
+  .step.done .step-dot {
+    background: var(--green);
+    color: white;
+    border-color: var(--green);
+  }
+
+  .step-line {
+    width: 40px;
+    height: 1px;
+    background: var(--border);
+    flex-shrink: 0;
+  }
+
+  /* MAIN */
+  main {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 2rem 1rem 6rem;
+  }
+
+  /* SCREENS */
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* WELCOME */
+  .welcome-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 2rem;
+    text-align: center;
+    margin-bottom: 1.5rem;
+  }
+
+  .welcome-box h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .welcome-box p {
+    color: var(--soft);
+    font-size: 0.9rem;
+    line-height: 1.6;
+  }
+
+  /* MENU CARDS */
+  .menu-section-title {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 1.1rem;
+    color: var(--accent);
+    margin: 2rem 0 1rem;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 0.5rem;
+  }
+
+  .pizza-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    margin-bottom: 0.75rem;
+    overflow: hidden;
+    transition: background 0.2s, border-color 0.2s;
+  }
+
+  .pizza-card:hover { background: var(--card-hover); }
+  .pizza-card.selected {
+    border-color: var(--accent);
+    background: rgba(232,160,48,0.06);
+  }
+
+  .pizza-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.1rem 1.25rem;
+    cursor: pointer;
+    gap: 1rem;
+  }
+
+  .pizza-info { flex: 1; }
+
+  .pizza-name {
+    font-weight: 500;
+    font-size: 1rem;
+    margin-bottom: 0.2rem;
+  }
+
+  .pizza-ingredients {
+    font-size: 0.75rem;
+    color: var(--muted);
+    font-style: italic;
+    line-height: 1.4;
+  }
+
+  .pizza-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.5rem;
+    flex-shrink: 0;
+  }
+
+  .pizza-price {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.05rem;
+    color: var(--accent);
+    white-space: nowrap;
+  }
+
+  /* COUNTER */
+  .counter {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .cnt-btn {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s;
+    line-height: 1;
+  }
+
+  .cnt-btn:hover { background: var(--accent-dim); border-color: var(--accent); }
+
+  .cnt-num {
+    font-size: 0.9rem;
+    font-weight: 500;
+    min-width: 18px;
+    text-align: center;
+  }
+
+  /* STICKY CART */
+  .cart-bar {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: rgba(14,11,8,0.95);
+    border-top: 1px solid var(--border);
+    padding: 1rem 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    backdrop-filter: blur(10px);
+    z-index: 100;
+    transform: translateY(100%);
+    transition: transform 0.3s ease;
+  }
+
+  .cart-bar.visible { transform: translateY(0); }
+
+  .cart-summary {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .cart-count {
+    font-size: 0.7rem;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .cart-total {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    color: var(--accent);
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: var(--bg);
+    border: none;
+    padding: 0.85rem 1.75rem;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    font-size: 0.9rem;
+    cursor: pointer;
+    border-radius: 2px;
+    letter-spacing: 0.05em;
+    transition: background 0.2s, transform 0.1s;
+    white-space: nowrap;
+  }
+
+  .btn-primary:hover { background: var(--accent-light); }
+  .btn-primary:active { transform: scale(0.98); }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--soft);
+    border: 1px solid var(--border);
+    padding: 0.75rem 1.5rem;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 400;
+    font-size: 0.85rem;
+    cursor: pointer;
+    border-radius: 2px;
+    transition: border-color 0.2s, color 0.2s;
+  }
+
+  .btn-secondary:hover { border-color: var(--soft); color: var(--text); }
+
+  /* ORDER SUMMARY */
+  .order-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+    margin-bottom: 1.5rem;
+  }
+
+  .order-card-header {
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid var(--border);
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    color: var(--accent);
+    font-size: 1rem;
+  }
+
+  .order-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.85rem 1.25rem;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.9rem;
+  }
+
+  .order-item:last-child { border-bottom: none; }
+
+  .order-item-name { color: var(--text); }
+  .order-item-qty { color: var(--muted); font-size: 0.8rem; margin-left: 0.4rem; }
+  .order-item-price { color: var(--accent); font-family: 'Playfair Display', serif; }
+
+  .order-total-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.25rem;
+    background: var(--accent-dim);
+    border-top: 1px solid var(--accent);
+  }
+
+  .order-total-label { font-size: 0.8rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--soft); }
+  .order-total-amount { font-family: 'Playfair Display', serif; font-size: 1.8rem; color: var(--accent); }
+
+  /* PAYMENT */
+  .alias-box {
+    background: var(--card);
+    border: 1px solid var(--accent);
+    border-radius: 2px;
+    padding: 1.75rem;
+    text-align: center;
+    margin-bottom: 1.5rem;
+  }
+
+  .alias-label {
+    font-size: 0.7rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.75rem;
+  }
+
+  .alias-value {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    color: var(--accent);
+    letter-spacing: 0.05em;
+    margin-bottom: 0.5rem;
+  }
+
+  .alias-sub {
+    font-size: 0.78rem;
+    color: var(--soft);
+    margin-bottom: 1.25rem;
+  }
+
+  .copy-btn {
+    background: transparent;
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    padding: 0.6rem 1.25rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.8rem;
+    cursor: pointer;
+    border-radius: 2px;
+    letter-spacing: 0.1em;
+    transition: background 0.2s;
+  }
+
+  .copy-btn:hover { background: var(--accent-dim); }
+  .copy-btn.copied { color: var(--green); border-color: var(--green); }
+
+  .payment-steps {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .payment-steps h3 {
+    font-size: 0.8rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 1rem;
+  }
+
+  .step-item {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 0.85rem;
+    align-items: flex-start;
+  }
+
+  .step-item:last-child { margin-bottom: 0; }
+
+  .step-num {
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: var(--accent-dim);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-size: 0.7rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .step-text {
+    font-size: 0.85rem;
+    color: var(--soft);
+    line-height: 1.5;
+  }
+
+  /* CONFIRM */
+  .success-screen {
+    text-align: center;
+    padding: 3rem 1rem;
+  }
+
+  .success-icon {
+    font-size: 4rem;
+    margin-bottom: 1rem;
+    animation: pop 0.5s ease;
+  }
+
+  @keyframes pop {
+    0% { transform: scale(0); }
+    70% { transform: scale(1.2); }
+    100% { transform: scale(1); }
+  }
+
+  .success-screen h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .success-screen p {
+    color: var(--soft);
+    font-size: 0.9rem;
+    line-height: 1.7;
+    max-width: 400px;
+    margin: 0 auto 2rem;
+  }
+
+  .whatsapp-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    background: #25D366;
+    color: white;
+    padding: 0.9rem 1.75rem;
+    border-radius: 2px;
+    font-weight: 500;
+    font-size: 0.9rem;
+    cursor: pointer;
+    border: none;
+    text-decoration: none;
+    transition: opacity 0.2s;
+  }
+
+  .whatsapp-btn:hover { opacity: 0.9; }
+
+  /* NAME INPUT */
+  .input-group {
+    margin-bottom: 1rem;
+  }
+
+  .input-label {
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.5rem;
+    display: block;
+  }
+
+  .input-field {
+    width: 100%;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 0.85rem 1rem;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .input-field:focus { border-color: var(--accent); }
+  .input-field::placeholder { color: var(--muted); }
+
+  .note-box {
+    background: rgba(232,160,48,0.05);
+    border-left: 3px solid var(--accent);
+    padding: 0.85rem 1rem;
+    font-size: 0.8rem;
+    color: var(--soft);
+    line-height: 1.6;
+    margin-bottom: 1.5rem;
+    border-radius: 0 2px 2px 0;
+  }
+
+  /* BUTTON ROW */
+  .btn-row {
+    display: flex;
+    gap: 0.75rem;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+  }
+
+  /* Util */
+  .mt1 { margin-top: 1rem; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-mark">🍕</div>
+  <h1>Pizz<span>ano</span></h1>
+  <p class="tagline">Pizza napolitana contemporánea · General Roca</p>
+</header>
+
+<div class="progress-bar">
+  <div class="step active" id="step1">
+    <div class="step-dot">1</div>
+    <span>Elegí</span>
+  </div>
+  <div class="step-line"></div>
+  <div class="step" id="step2">
+    <div class="step-dot">2</div>
+    <span>Tu pedido</span>
+  </div>
+  <div class="step-line"></div>
+  <div class="step" id="step3">
+    <div class="step-dot">3</div>
+    <span>Pago</span>
+  </div>
+  <div class="step-line"></div>
+  <div class="step" id="step4">
+    <div class="step-dot">✓</div>
+    <span>Listo</span>
+  </div>
+</div>
+
+<main>
+
+  <!-- SCREEN 1: MENÚ -->
+  <div class="screen active" id="screen-menu">
+    <div class="welcome-box">
+      <h2>¡Bienvenido! 👋</h2>
+      <p>Seleccioná las pizzas que querés pedir. Podés elegir más de una variedad y la cantidad de cada una.</p>
+    </div>
+
+    <div class="menu-section-title">Nuestras pizzas</div>
+
+    <div id="menu-list"></div>
+  </div>
+
+  <!-- SCREEN 2: RESUMEN + NOMBRE -->
+  <div class="screen" id="screen-summary">
+    <div class="order-card" id="summary-card"></div>
+
+    <div class="input-group">
+      <label class="input-label" for="customer-name">Tu nombre (para el pedido)</label>
+      <input class="input-field" type="text" id="customer-name" placeholder="Ej: María González">
+    </div>
+
+    <div class="input-group">
+      <label class="input-label" for="customer-notes">¿Alguna aclaración? (opcional)</label>
+      <input class="input-field" type="text" id="customer-notes" placeholder="Ej: sin nueces, extra albahaca...">
+    </div>
+
+    <div class="note-box">
+      📍 <strong>Retiro en local · General Roca.</strong> Una vez confirmado el pedido, te avisamos el horario estimado.
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-secondary" onclick="goTo('menu')">← Modificar</button>
+      <button class="btn-primary" onclick="goTo('payment')">Confirmar pedido →</button>
+    </div>
+  </div>
+
+  <!-- SCREEN 3: PAGO -->
+  <div class="screen" id="screen-payment">
+
+    <div class="order-card" id="payment-summary-card"></div>
+
+    <div class="alias-box">
+      <div class="alias-label">Alias Mercado Pago</div>
+      <div class="alias-value" id="alias-display">PIZZANO.MP</div>
+      <div class="alias-sub">Transferí el total exacto con este alias</div>
+      <button class="copy-btn" id="copy-btn" onclick="copyAlias()">Copiar alias</button>
+    </div>
+
+    <div class="payment-steps">
+      <h3>Cómo pagar</h3>
+      <div class="step-item">
+        <div class="step-num">1</div>
+        <div class="step-text">Abrí Mercado Pago → <strong>Transferir dinero</strong></div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">2</div>
+        <div class="step-text">Buscá el alias <strong id="alias-inline">PIZZANO.MP</strong> y seleccioná la cuenta</div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">3</div>
+        <div class="step-text">Ingresá el monto exacto y transferí</div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">4</div>
+        <div class="step-text">Mandanos el <strong>comprobante por WhatsApp</strong> para confirmar tu pedido</div>
+      </div>
+    </div>
+
+    <div class="note-box">
+      ⚠️ El pedido se confirma únicamente al recibir el comprobante de pago. Si tenés alguna duda, escribinos directamente.
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-secondary" onclick="goTo('summary')">← Volver</button>
+      <button class="btn-primary" onclick="goTo('done')">Ya pagué → Avisar por WhatsApp</button>
+    </div>
+  </div>
+
+  <!-- SCREEN 4: CONFIRMACIÓN -->
+  <div class="screen" id="screen-done">
+    <div class="success-screen">
+      <div class="success-icon">🎉</div>
+      <h2>¡Pedido enviado!</h2>
+      <p id="done-message">Gracias por tu pedido. Mandanos el comprobante de pago por WhatsApp y lo confirmamos enseguida.</p>
+      <a class="whatsapp-btn" id="whatsapp-link" href="#" target="_blank">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        Mandar comprobante
+      </a>
+      <div style="margin-top: 2rem;">
+        <button class="btn-secondary" onclick="resetAll()">Hacer otro pedido</button>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- STICKY CART -->
+<div class="cart-bar" id="cart-bar">
+  <div class="cart-summary">
+    <div class="cart-count" id="cart-count-label">0 pizzas</div>
+    <div class="cart-total" id="cart-total-display">$0</div>
+  </div>
+  <button class="btn-primary" onclick="goTo('summary')">Ver mi pedido →</button>
+</div>
+
+<script>
+const MENU = [
+  { id: 1, name: "Margarita", price: 18000, ingredients: "S. tomate, muzzarella, albahaca" },
+  { id: 2, name: "Peperoni", price: 20000, ingredients: "S. tomate, muzzarella, peperoni" },
+  { id: 3, name: "Fugazzeta", price: 20000, ingredients: "S. tomate, mix de cebollas caramelizadas, muzzarella" },
+  { id: 4, name: "Napolitana", price: 20000, ingredients: "S. tomate, tomate cubeteado, ajo, albahaca" },
+  { id: 5, name: "Roque y J. Cocido", price: 22000, ingredients: "S. tomate, jamón cocido, queso azul, muzzarella, nueces" },
+  { id: 6, name: "Rúcula y J. Crudo", price: 22000, ingredients: "S. tomate, muzzarella, rúcula, jamón crudo" },
+  { id: 7, name: "Pesto", price: 22000, ingredients: "S. pesto, muzzarella, cherrys confitados, nueces, albahaca" },
+  { id: 8, name: "Cabutia", price: 22000, ingredients: "S. cabutia, muzzarella, panceta, nueces" },
+];
+
+const MP_ALIAS = "Pizzano.artesanal.mp";
+const WA_NUMBER = "542984531521";
+
+let cart = {};
+
+function fmt(n) {
+  return '$' + n.toLocaleString('es-AR');
+}
+
+function renderMenu() {
+  const list = document.getElementById('menu-list');
+  list.innerHTML = MENU.map(p => `
+    <div class="pizza-card" id="card-${p.id}">
+      <div class="pizza-header">
+        <div class="pizza-info">
+          <div class="pizza-name">${p.name}</div>
+          <div class="pizza-ingredients">${p.ingredients}</div>
+        </div>
+        <div class="pizza-right">
+          <div class="pizza-price">${fmt(p.price)}</div>
+          <div class="counter">
+            <button class="cnt-btn" onclick="changeQty(${p.id}, -1)">−</button>
+            <span class="cnt-num" id="qty-${p.id}">0</span>
+            <button class="cnt-btn" onclick="changeQty(${p.id}, 1)">+</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function changeQty(id, delta) {
+  const current = cart[id] || 0;
+  const next = Math.max(0, current + delta);
+  if (next === 0) delete cart[id];
+  else cart[id] = next;
+  document.getElementById('qty-' + id).textContent = next;
+  const card = document.getElementById('card-' + id);
+  card.classList.toggle('selected', next > 0);
+  updateCartBar();
+}
+
+function getTotal() {
+  return Object.entries(cart).reduce((sum, [id, qty]) => {
+    const p = MENU.find(x => x.id == id);
+    return sum + p.price * qty;
+  }, 0);
+}
+
+function getTotalItems() {
+  return Object.values(cart).reduce((s, q) => s + q, 0);
+}
+
+function updateCartBar() {
+  const total = getTotal();
+  const items = getTotalItems();
+  const bar = document.getElementById('cart-bar');
+  document.getElementById('cart-count-label').textContent = items + (items === 1 ? ' pizza' : ' pizzas');
+  document.getElementById('cart-total-display').textContent = fmt(total);
+  bar.classList.toggle('visible', items > 0);
+}
+
+function buildSummaryHTML(includeTotal = true) {
+  const items = Object.entries(cart).map(([id, qty]) => {
+    const p = MENU.find(x => x.id == id);
+    return `
+      <div class="order-item">
+        <span class="order-item-name">${p.name}<span class="order-item-qty">×${qty}</span></span>
+        <span class="order-item-price">${fmt(p.price * qty)}</span>
+      </div>`;
+  }).join('');
+
+  const total = includeTotal ? `
+    <div class="order-total-row">
+      <span class="order-total-label">Total</span>
+      <span class="order-total-amount">${fmt(getTotal())}</span>
+    </div>` : '';
+
+  return `
+    <div class="order-card-header">Tu pedido</div>
+    ${items}
+    ${total}
+  `;
+}
+
+function goTo(screen) {
+  if (screen === 'summary') {
+    if (getTotalItems() === 0) { alert('Seleccioná al menos una pizza 🍕'); return; }
+    document.getElementById('summary-card').innerHTML = buildSummaryHTML(true);
+  }
+
+  if (screen === 'payment') {
+    const name = document.getElementById('customer-name').value.trim();
+    if (!name) { alert('Por favor ingresá tu nombre'); return; }
+    document.getElementById('payment-summary-card').innerHTML = buildSummaryHTML(true);
+    document.getElementById('alias-display').textContent = MP_ALIAS;
+    document.getElementById('alias-inline').textContent = MP_ALIAS;
+  }
+
+  if (screen === 'done') {
+    const name = document.getElementById('customer-name').value.trim();
+    const notes = document.getElementById('customer-notes').value.trim();
+    const items = Object.entries(cart).map(([id, qty]) => {
+      return MENU.find(x => x.id == id).name + ' x' + qty;
+    }).join(', ');
+    const total = fmt(getTotal());
+
+    const msg = encodeURIComponent(
+      `🍕 *Pedido Pizzano*\n\n` +
+      `👤 Nombre: ${name}\n` +
+      `📋 Pedido: ${items}\n` +
+      (notes ? `📝 Aclaración: ${notes}\n` : '') +
+      `💰 Total: ${total}\n\n` +
+      `✅ Realicé la transferencia al alias *${MP_ALIAS}*. Adjunto comprobante.`
+    );
+
+    document.getElementById('whatsapp-link').href = `https://wa.me/${WA_NUMBER}?text=${msg}`;
+    document.getElementById('done-message').textContent =
+      `¡Gracias ${name}! Mandanos el comprobante de pago y confirmamos tu pedido a la brevedad.`;
+  }
+
+  // Update steps
+  const stepMap = { menu: 1, summary: 2, payment: 3, done: 4 };
+  const current = stepMap[screen];
+  [1,2,3,4].forEach(n => {
+    const el = document.getElementById('step' + n);
+    el.classList.remove('active', 'done');
+    if (n === current) el.classList.add('active');
+    else if (n < current) el.classList.add('done');
+  });
+
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const screenId = screen === 'summary' ? 'screen-summary' :
+                   screen === 'payment' ? 'screen-payment' :
+                   screen === 'done' ? 'screen-done' : 'screen-menu';
+  document.getElementById(screenId).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function copyAlias() {
+  navigator.clipboard.writeText(MP_ALIAS).then(() => {
+    const btn = document.getElementById('copy-btn');
+    btn.textContent = '✓ Copiado';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'Copiar alias'; btn.classList.remove('copied'); }, 2000);
+  });
+}
+
+function resetAll() {
+  cart = {};
+  document.querySelectorAll('.cnt-num').forEach(el => el.textContent = '0');
+  document.querySelectorAll('.pizza-card').forEach(el => el.classList.remove('selected'));
+  document.getElementById('customer-name').value = '';
+  document.getElementById('customer-notes').value = '';
+  updateCartBar();
+  goTo('menu');
+}
+
+// Init
+renderMenu();
+</script>
+</body>
+</html>
